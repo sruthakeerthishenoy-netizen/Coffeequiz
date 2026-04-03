@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Style 4: Warm & Cozy</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Trebuchet MS', 'Arial Rounded MT Bold', 'Century Gothic', 'Avenir', -apple-system, sans-serif;
+            background: linear-gradient(135deg, #a08968 0%, #8b6f47 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .container {
+            background: #f9f4ed;
+            border-radius: 20px;
+            padding: 50px 45px;
+            max-width: 500px;
+            box-shadow: inset 0 2px 5px rgba(255,255,255,0.5), 0 15px 40px rgba(0,0,0,0.2);
+        }
+        h1 {
+            color: #6b5742;
+            margin-bottom: 10px;
+            font-size: 32px;
+            font-weight: 600;
+        }
+        .progress {
+            color: #9d8b7a;
+            margin-bottom: 30px;
+            font-size: 13px;
+        }
+        .question {
+            color: #5d4f42;
+            font-size: 19px;
+            font-weight: 500;
+            margin-bottom: 28px;
+            line-height: 1.6;
+        }
+        .options {
+            display: grid;
+            gap: 11px;
+        }
+        .option {
+            background: linear-gradient(135deg, #c9a97a 0%, #b89968 100%);
+            color: #4a3f35;
+            border: 1px solid rgba(107, 87, 66, 0.2);
+            padding: 15px 18px;
+            border-radius: 14px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            box-shadow: inset 0 1px 3px rgba(255,255,255,0.4), inset 0 -2px 4px rgba(0,0,0,0.1);
+        }
+        .option:hover {
+            background: linear-gradient(135deg, #b89968 0%, #a88956 100%);
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.1), inset 0 -1px 2px rgba(255,255,255,0.3);
+            transform: translateY(1px);
+        }
+        .option:active {
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.15), inset 0 -1px 2px rgba(0,0,0,0.08);
+            transform: translateY(2px);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>☕ Coffee Quiz</h1>
+        <div class="progress">Question 1 of 5</div>
+        <div class="question">What's your ideal weekend vibe?</div>
+        <div class="options">
+            <button class="option">Cozy night in</button>
+            <button class="option">Active & outdoors</button>
+            <button class="option">Social hangout</button>
+            <button class="option">Treat yourself</button>
+        </div>
+    </div>
+</body>
+</html>

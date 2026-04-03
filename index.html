@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Basecamp Coffee - Find Your Coffee Personality</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Trebuchet MS', 'Arial Rounded MT Bold', 'Century Gothic', 'Avenir', -apple-system, sans-serif;
+            background: linear-gradient(135deg, #4a2e1f 0%, #3d251a 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: #2d1f16;
+            border-radius: 20px;
+            padding: 50px 45px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: inset 0 2px 5px rgba(255,255,255,0.1), 0 15px 40px rgba(0,0,0,0.4);
+        }
+
+        h1 {
+            color: #e8d7c3;
+            margin-bottom: 10px;
+            font-size: 32px;
+            font-weight: 600;
+        }
+
+        .progress {
+            color: #d4c4b0;
+            margin-bottom: 30px;
+            font-size: 13px;
+        }
+
+        .question {
+            color: #e8d7c3;
+            font-size: 19px;
+            font-weight: 500;
+            margin-bottom: 28px;
+            line-height: 1.6;
+        }
+
+        .options {
+            display: grid;
+            gap: 11px;
+        }
+
+        .option {
+            background: linear-gradient(135deg, #6b4423 0%, #5a3a1f 100%);
+            color: #e8d7c3;
+            border: 1px solid rgba(232, 215, 195, 0.2);
+            padding: 15px 18px;
+            border-radius: 14px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            box-shadow: inset 0 1px 3px rgba(255,255,255,0.1), inset 0 -2px 4px rgba(0,0,0,0.3);
+            text-align: left;
+        }
+
+        .option:hover {
+            background: linear-gradient(135deg, #7d5530 0%, #6b4423 100%);
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.2), inset 0 -1px 2px rgba(255,255,255,0.1);
+            transform: translateY(1px);
+        }
+
+        .option:active {
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.15), inset 0 -1px 2px rgba(0,0,0,0.08);
+            transform: translateY(2px);
+        }
+
+        /* Result Screen */
+        .result-screen {
+            display: none;
+            text-align: center;
+        }
+
+        .result-screen.active {
+            display: block;
+        }
+
+        .result-emoji {
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+
+        .result-title {
+            color: #e8d7c3;
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .result-coffee {
+            color: #d4c4b0;
+            font-size: 18px;
+            margin-bottom: 30px;
+        }
+
+        .result-message {
+            color: #e8d7c3;
+            font-size: 15px;
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+
+        .retake-btn {
+            background: linear-gradient(135deg, #6b4423 0%, #5a3a1f 100%);
+            color: #e8d7c3;
+            border: 1px solid rgba(232, 215, 195, 0.2);
+            padding: 15px 30px;
+            border-radius: 14px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            box-shadow: inset 0 1px 3px rgba(255,255,255,0.1), inset 0 -2px 4px rgba(0,0,0,0.3);
+        }
+
+        .retake-btn:hover {
+            background: linear-gradient(135deg, #7d5530 0%, #6b4423 100%);
+            transform: translateY(1px);
+        }
+
+        /* Hidden class */
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Quiz Screen -->
+        <div id="quiz-screen">
+            <h1>☕ Coffee Quiz</h1>
+            <div class="progress" id="progress">Question 1 of 5</div>
+            <div class="question" id="question">Loading...</div>
+            <div class="options" id="options"></div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="result-screen">
+            <div class="result-emoji">☕</div>
+            <div class="result-title" id="result-title">You're a Coffee Lover!</div>
+            <div class="result-coffee" id="result-coffee">Your coffee: [Loading...]</div>
+            <div class="result-message">
+                Share your personality with your Basecamp barista and get personalized recommendations!
+            </div>
+            <button class="retake-btn" onclick="retakeQuiz()">Take Quiz Again</button>
+        </div>
+    </div>
+
+    <script>
+        // Quiz Data
+        const quizData = [
+            {
+                question: "What's your ideal weekend vibe?",
+                answers: [
+                    { text: "🛋️ Cozy night in", type: "cozy-classic" },
+                    { text: "🏃 Active & outdoors", type: "health-nut" },
+                    { text: "🎉 Social hangout", type: "sweet-enthusiast" },
+                    { text: "🎁 Treat yourself", type: "indulgent-treat" }
+                ]
+            },
+            {
+                question: "Your morning mood is best described as...",
+                answers: [
+                    { text: "😌 Quiet and peaceful—same routine every day", type: "cozy-classic" },
+                    { text: "⚡ Energized and intentional—gotta move", type: "health-nut" },
+                    { text: "🚀 All systems go—ready to tackle the day with people", type: "sweet-enthusiast" },
+                    { text: "✨ Luxurious—taking time to enjoy the moment", type: "indulgent-treat" }
+                ]
+            },
+            {
+                question: "When it comes to food and drinks, you prefer...",
+                answers: [
+                    { text: "✅ Simple and reliable—the classics exist for a reason", type: "cozy-classic" },
+                    { text: "🌱 Clean and conscious—I know what's in it", type: "health-nut" },
+                    { text: "🎨 A little bit of everything—why choose?", type: "sweet-enthusiast" },
+                    { text: "😋 Indulgent and delicious—life's too short for boring", type: "indulgent-treat" }
+                ]
+            },
+            {
+                question: "If your coffee had a personality, it would be...",
+                answers: [
+                    { text: "👤 The dependable friend—always there for you", type: "cozy-classic" },
+                    { text: "💪 The wellness warrior—fueling your best self", type: "health-nut" },
+                    { text: "🎭 The life of the party—fun and full of flavor", type: "sweet-enthusiast" },
+                    { text: "👑 The luxury moment—pure indulgence", type: "indulgent-treat" }
+                ]
+            },
+            {
+                question: "What brings you the most joy?",
+                answers: [
+                    { text: "🏡 Comfort and consistency in my day", type: "cozy-classic" },
+                    { text: "🌍 Knowing I'm making good choices for myself and the planet", type: "health-nut" },
+                    { text: "💕 Connection with people I care about", type: "sweet-enthusiast" },
+                    { text: "🎁 Treating myself to something special", type: "indulgent-treat" }
+                ]
+            }
+        ];
+
+        // Personality Data
+        const personalities = {
+            "cozy-classic": {
+                name: "Cozy Classic",
+                coffee: "Medium Roast Drip",
+                emoji: "☕"
+            },
+            "health-nut": {
+                name: "Health Nut",
+                coffee: "Oat Milk Americano",
+                emoji: "🌱"
+            },
+            "sweet-enthusiast": {
+                name: "Sweet Enthusiast",
+                coffee: "Caramel Latte",
+                emoji: "🍯"
+            },
+            "indulgent-treat": {
+                name: "Indulgent Treat",
+                coffee: "Mocha with Whip",
+                emoji: "🍫"
+            }
+        };
+
+        // State
+        let currentQuestion = 0;
+        let scores = {
+            "cozy-classic": 0,
+            "health-nut": 0,
+            "sweet-enthusiast": 0,
+            "indulgent-treat": 0
+        };
+
+        // Initialize Quiz
+        function initQuiz() {
+            currentQuestion = 0;
+            scores = {
+                "cozy-classic": 0,
+                "health-nut": 0,
+                "sweet-enthusiast": 0,
+                "indulgent-treat": 0
+            };
+            showQuestion();
+        }
+
+        // Show Current Question
+        function showQuestion() {
+            const quiz = quizData[currentQuestion];
+            document.getElementById("progress").textContent = `Question ${currentQuestion + 1} of 5`;
+            document.getElementById("question").textContent = quiz.question;
+
+            const optionsContainer = document.getElementById("options");
+            optionsContainer.innerHTML = "";
+
+            quiz.answers.forEach(answer => {
+                const button = document.createElement("button");
+                button.className = "option";
+                button.textContent = answer.text;
+                button.onclick = () => selectAnswer(answer.type);
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        // Handle Answer Selection
+        function selectAnswer(type) {
+            scores[type]++;
+            currentQuestion++;
+
+            if (currentQuestion < quizData.length) {
+                showQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        // Show Result
+        function showResult() {
+            // Find personality with highest score
+            const result = Object.keys(scores).reduce((a, b) =>
+                scores[a] > scores[b] ? a : b
+            );
+
+            const personality = personalities[result];
+
+            document.getElementById("result-title").textContent = `You're a ${personality.name}!`;
+            document.getElementById("result-coffee").textContent = `Your coffee: ${personality.coffee}`;
+
+            document.getElementById("quiz-screen").classList.add("hidden");
+            document.getElementById("result-screen").classList.add("active");
+        }
+
+        // Retake Quiz
+        function retakeQuiz() {
+            document.getElementById("quiz-screen").classList.remove("hidden");
+            document.getElementById("result-screen").classList.remove("active");
+            initQuiz();
+        }
+
+        // Start Quiz
+        initQuiz();
+    </script>
+</body>
+</html>
